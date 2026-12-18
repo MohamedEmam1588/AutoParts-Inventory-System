@@ -318,7 +318,6 @@ def register_user(username, password, confirm_password):
 
 
 
-# Read operations and application initialization used by the interface.
 def init_db():
     database.init_db()
 

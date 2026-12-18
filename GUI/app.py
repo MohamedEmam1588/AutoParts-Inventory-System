@@ -2,7 +2,6 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog, simpledialog
 
 from backend import services
-from database import database
 
 
 class InventoryApp:
@@ -29,7 +28,7 @@ class InventoryApp:
 
         self.setup_style()
 
-        database.init_db()
+        services.init_db()
         services.ensure_default_admin()
 
         self.show_login()
@@ -384,7 +383,7 @@ class InventoryApp:
         self.create_title(content, "Dashboard Overview")
 
         try:
-            stats = database.get_dashboard_stats()
+            stats = services.get_dashboard_stats()
 
             cards_frame = tk.Frame(
                 content,
@@ -461,7 +460,7 @@ class InventoryApp:
 
             low_tree.pack(fill="both", expand=True, padx=8, pady=(0, 10))
 
-            low_products = database.get_low_stock_products()
+            low_products = services.get_low_stock_products()
             for product in low_products:
                 low_tree.insert(
                     "",
@@ -514,7 +513,7 @@ class InventoryApp:
 
             tree.pack(fill="both", expand=True, padx=8, pady=(0, 10))
 
-            transactions = database.get_transactions()
+            transactions = services.get_transactions()
             for transaction in reversed(transactions[-10:]):
                 tree.insert(
                     "",
@@ -679,7 +678,7 @@ class InventoryApp:
         for item in self.products_tree.get_children():
             self.products_tree.delete(item)
 
-        products = database.get_all_products()
+        products = services.get_all_products()
 
         self.display_products(products)
 
@@ -709,7 +708,7 @@ class InventoryApp:
         for item in self.products_tree.get_children():
             self.products_tree.delete(item)
 
-        products = database.search_products(keyword)
+        products = services.search_products(keyword)
 
         self.display_products(products)
 
@@ -751,7 +750,7 @@ class InventoryApp:
         tree.pack(fill="both", expand=True, padx=10, pady=10)
 
         try:
-            categories = database.get_categories_with_product_counts()
+            categories = services.get_categories_with_product_counts()
 
             for category in categories:
                 tree.insert(
@@ -802,7 +801,7 @@ class InventoryApp:
                 if not name:
                     raise ValueError("Category name is required.")
 
-                database.add_category(name)
+                services.add_category_service(name)
 
                 window.destroy()
 
@@ -827,7 +826,7 @@ class InventoryApp:
 
     def delete_category_dialog(self):
 
-        categories = database.get_all_categories()
+        categories = services.get_all_categories()
 
         if not categories:
             messagebox.showwarning(
@@ -901,18 +900,8 @@ class InventoryApp:
             else:
                 new_combo.set("")
 
-            connection = database.get_connection()
+            count = services.get_category_product_count(old_id)
 
-            try:
-                cursor = connection.cursor()
-                cursor.execute(
-                    "SELECT COUNT(*) FROM products WHERE category_id = ?",
-                    (old_id,)
-                )
-                count = cursor.fetchone()[0]
-            finally:
-                connection.close()
-    
             if count > 0:
                 info_label.config(
                     text=f"{count} product(s) will be moved."
@@ -943,7 +932,7 @@ class InventoryApp:
                 return
 
             try:
-                moved_count = database.move_products_and_delete_category(
+                moved_count = services.move_products_and_delete_category(
                     old_id,
                     new_id
                 )
@@ -1017,7 +1006,7 @@ class InventoryApp:
 
         create_label("Category")
 
-        categories = database.get_all_categories()
+        categories = services.get_all_categories()
 
         category_options = {
             category["name"]: category["id"]
@@ -1081,8 +1070,12 @@ class InventoryApp:
                 category_id = int(category_options[category_name])
                 quantity = int(quantity_entry.get())
                 minimum_quantity = int(minimum_quantity_entry.get())
-                purchase_price = float(purchase_entry.get())
-                selling_price = float(selling_entry.get())
+                purchase_price = services.validate_price(
+                purchase_entry.get(), "Purchase price"
+                )
+                selling_price = services.validate_price(
+                selling_entry.get(), "Selling price"
+                )
 
                 if quantity < 0:
                     raise ValueError("Quantity cannot be negative.")
@@ -1095,7 +1088,7 @@ class InventoryApp:
 
                 if is_edit:
 
-                    database.update_product(
+                    services.update_product_service(
                         product["id"],
                         name,
                         category_id,
@@ -1109,7 +1102,7 @@ class InventoryApp:
 
                 else:
 
-                    database.add_product(
+                    services.add_product_service(
                         name,
                         category_id,
                         quantity,
@@ -1150,7 +1143,7 @@ class InventoryApp:
 
     def add_product_dialog(self):
 
-        categories = database.get_all_categories()
+        categories = services.get_all_categories()
 
         if not categories:
 
@@ -1181,7 +1174,7 @@ class InventoryApp:
 
         try:
 
-            product = database.get_product_by_id(
+            product = services.get_product_by_id(
                 int(values[1])
             )
 
@@ -1213,7 +1206,7 @@ class InventoryApp:
             return
 
         try:
-            if not database.delete_product(product_id):
+            if not services.delete_product(product_id):
                 raise ValueError("Product not found.")
             self.load_products()
             messagebox.showinfo("Success", "Product deleted successfully.")
@@ -1223,7 +1216,7 @@ class InventoryApp:
 
     def get_product_options(self):
 
-        products = database.get_all_products()
+        products = services.get_all_products()
 
         options = {
             f'{product["name"]} (No: {serial})': product["id"]
@@ -1538,7 +1531,7 @@ class InventoryApp:
         scrollbar.pack(side="right", fill="y")
 
         try:
-            transactions = database.get_transactions()
+            transactions = services.get_transactions()
 
             for transaction in transactions:
                 self.reports_tree.insert(
@@ -1576,7 +1569,7 @@ class InventoryApp:
 
         try:
 
-            database.export_transactions_csv(file_path)
+            services.export_transactions_csv(file_path)
 
             messagebox.showinfo(
                 "Export Successful",

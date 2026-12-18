@@ -2,62 +2,11 @@ from database import database
 import hashlib
 import hmac
 import secrets
+import math
 
 
 class ValidationError(Exception):
     pass
-
-
-class Product:
-
-    def __init__(
-        self,
-        id,
-        name,
-        category_id,
-        quantity,
-        purchase_price,
-        selling_price
-    ):
-
-        self.id = id
-        self.name = name
-        self.category_id = category_id
-        self.quantity = quantity
-        self.purchase_price = purchase_price
-        self.selling_price = selling_price
-
-
-class Category:
-
-    def __init__(self, id, name):
-
-        self.id = id
-        self.name = name
-
-
-class StockTransaction:
-
-    def __init__(
-        self,
-        id,
-        product_id,
-        user_id,
-        transaction_type,
-        quantity,
-        unit_price,
-        transaction_date,
-        note
-    ):
-
-        self.id = id
-        self.product_id = product_id
-        self.user_id = user_id
-        self.transaction_type = transaction_type
-        self.quantity = quantity
-        self.unit_price = unit_price
-        self.transaction_date = transaction_date
-        self.note = note
 
 
 def hash_password(password):
@@ -126,17 +75,16 @@ def validate_quantity(quantity, allow_zero=False):
 
 
 def validate_price(price, field_name):
-
     try:
-
+        
         price = float(price)
-
     except (ValueError, TypeError):
-
+        
         raise ValidationError(f"{field_name} must be a number")
 
-    if price < 0:
-        raise ValidationError(f"{field_name} cannot be negative")
+    if not math.isfinite(price) or price <= 0:
+        
+        raise ValidationError(f"{field_name} must be greater than zero")
 
     return price
 
@@ -162,7 +110,8 @@ def add_product_service(
     category_id,
     quantity,
     purchase_price,
-    selling_price
+    selling_price,
+    minimum_quantity=0
 ):
 
     if not isinstance(name, str) or not name.strip():
@@ -171,6 +120,7 @@ def add_product_service(
     validate_positive_id(category_id, "Category ID")
 
     validate_quantity(quantity, allow_zero=True)
+    validate_quantity(minimum_quantity, allow_zero=True)
 
     purchase_price = validate_price(
         purchase_price,
@@ -199,7 +149,8 @@ def add_product_service(
             category_id,
             quantity,
             purchase_price,
-            selling_price
+            selling_price,
+            minimum_quantity
         )
 
         return product_id
@@ -306,7 +257,8 @@ def update_product_service(
     category_id,
     quantity,
     purchase_price,
-    selling_price
+    selling_price,
+    minimum_quantity=0
 ):
     name = name.strip()
 
@@ -315,19 +267,23 @@ def update_product_service(
 
     validate_positive_id(product_id, "Product ID")
     validate_positive_id(category_id, "Category ID")
-    validate_quantity(quantity)
+    validate_quantity(quantity, allow_zero=True)
+    validate_quantity(minimum_quantity, allow_zero=True)
     purchase_price = validate_price(purchase_price, "Purchase price")
     selling_price = validate_price(selling_price, "Selling price")
 
     try:
-        database.update_product(
+        updated = database.update_product(
             product_id,
             name,
             category_id,
             quantity,
             purchase_price,
-            selling_price
+            selling_price,
+            minimum_quantity
         )
+        if not updated:
+            raise ValidationError("Product not found.")
     except Exception as error:
         raise ValidationError(str(error))
 
@@ -360,3 +316,76 @@ def register_user(username, password, confirm_password):
             raise ValidationError("This username is already taken.")
         raise ValidationError(str(error))
 
+
+
+# Read operations and application initialization used by the interface.
+def init_db():
+    database.init_db()
+
+
+def get_dashboard_stats():
+    return database.get_dashboard_stats()
+
+
+def get_low_stock_products():
+    return database.get_low_stock_products()
+
+
+def get_transactions():
+    return database.get_transactions()
+
+
+def get_all_products():
+    return database.get_all_products()
+
+
+def search_products(keyword):
+    return database.search_products(keyword)
+
+
+def get_product_by_id(product_id):
+    validate_positive_id(product_id, "Product ID")
+    return database.get_product_by_id(product_id)
+
+
+def get_all_categories():
+    return database.get_all_categories()
+
+
+def get_categories_with_product_counts():
+    return database.get_categories_with_product_counts()
+
+
+def get_category_product_count(category_id):
+    validate_positive_id(category_id, "Category ID")
+    for category in database.get_categories_with_product_counts():
+        if category["id"] == category_id:
+            return category["products_count"]
+    raise ValidationError("Category not found.")
+
+
+def move_products_and_delete_category(old_category_id, new_category_id=None):
+    validate_positive_id(old_category_id, "Category ID")
+    if new_category_id is not None:
+        validate_positive_id(new_category_id, "New category ID")
+    try:
+        return database.move_products_and_delete_category(old_category_id, new_category_id)
+    except Exception as error:
+        raise ValidationError(str(error)) from error
+
+
+def delete_product(product_id):
+    import sqlite3
+    validate_positive_id(product_id, "Product ID")
+    try:
+        return database.delete_product(product_id)
+    except sqlite3.IntegrityError as error:
+        if "FOREIGN KEY" in str(error):
+            raise ValidationError(
+                "This product has transaction history and cannot be deleted."
+            ) from error
+        raise ValidationError("Could not delete the product.") from error
+
+
+def export_transactions_csv(file_path):
+    return database.export_transactions_csv(file_path)

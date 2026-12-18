@@ -906,7 +906,13 @@ class InventoryApp:
                 info_label.config(
                     text=f"{count} product(s) will be moved."
                 )
-                new_combo.config(state="readonly")
+                if available_categories:
+                    new_combo.config(state="readonly")
+                else:
+                    new_combo.config(state="disabled")
+                    info_label.config(
+                        text="Move or delete the products first. No other category exists."
+                    )
             else:
                 info_label.config(
                     text="This category has no products."
@@ -921,10 +927,27 @@ class InventoryApp:
             new_name = new_combo.get()
             new_id = category_options.get(new_name)
 
+            try:
+                count = services.get_category_product_count(old_id)
+            except Exception as error:
+                messagebox.showerror("Delete Error", str(error), parent=window)
+                return
+
+            if count > 0 and new_id is None:
+                messagebox.showwarning(
+                    "Cannot Delete Category",
+                    "This category contains products. Create another category to move them to first.",
+                    parent=window
+                )
+                return
+
+            detail = (
+                "Its products will be moved to the selected category."
+                if count > 0 else "This category has no products."
+            )
             confirm = messagebox.askyesno(
                 "Confirm Delete",
-                f"Delete '{old_name}'?\n\n"
-                "Its products will be moved to the selected category.",
+                f"Delete '{old_name}'?\n\n" + detail,
                 parent=window
             )
 
@@ -934,12 +957,12 @@ class InventoryApp:
             try:
                 moved_count = services.move_products_and_delete_category(
                     old_id,
-                    new_id
+                    new_id if count > 0 else None
                 )
 
                 window.destroy()
 
-                self.load_products()
+                self.show_categories()
 
                 messagebox.showinfo(
                     "Success",
@@ -1201,7 +1224,7 @@ class InventoryApp:
 
         if not messagebox.askyesno(
             "Delete Product",
-            f"Delete {product_name}?\n\nProducts with transaction history cannot be deleted."
+            f"Delete {product_name}?"
         ):
             return
 

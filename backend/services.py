@@ -225,10 +225,6 @@ def sell_product(product_id, quantity, user_id, note=""):
     return True
 
 
-def get_dashboard_data():
-
-    return database.get_dashboard_stats()
-
 
 def add_category_service(name):
     name = name.strip()

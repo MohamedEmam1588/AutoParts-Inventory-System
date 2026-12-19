@@ -3,7 +3,7 @@ import hashlib
 import hmac
 import secrets
 import math
-
+import sqlite3
 
 class ValidationError(Exception):
     pass
@@ -161,77 +161,68 @@ def add_product_service(
 
 
 def stock_in(product_id, quantity, user_id, note=""):
-
     validate_positive_id(product_id, "Product ID")
     validate_positive_id(user_id, "User ID")
     validate_quantity(quantity)
 
-    product = database.get_product_by_id(product_id)
-
-    if product is None:
-        raise ValidationError("Product does not exist")
-
-    user = database.get_user_by_id(user_id)
-
-    if user is None:
-        raise ValidationError("User does not exist")
-
-    unit_price = product["purchase_price"]
-
     try:
+        product = database.get_product_by_id(product_id)
+        if product is None:
+            raise ValidationError("Product not found. Refresh the product list.")
+
+        user = database.get_user_by_id(user_id)
+        if user is None:
+            raise ValidationError("User not found. Please log in again.")
 
         database.update_stock_and_record_transaction(
             product_id,
             user_id,
             "IN",
             quantity,
-            unit_price,
+            product["purchase_price"],
             note
         )
 
-        return True
+    except sqlite3.Error as error:
+        raise ValidationError("Database error. Please try again.") from error
+    except ValueError as error:
+        raise ValidationError("Could not update stock. Refresh the product list.") from error
 
-    except (ValueError, Exception) as error:
-
-        raise ValidationError(str(error))
+    return True
 
 
 def sell_product(product_id, quantity, user_id, note=""):
-        validate_positive_id(product_id, "Product ID")
-        validate_positive_id(user_id, "User ID")
-        validate_quantity(quantity)
+    validate_positive_id(product_id, "Product ID")
+    validate_positive_id(user_id, "User ID")
+    validate_quantity(quantity)
 
+    try:
         product = database.get_product_by_id(product_id)
-
         if product is None:
-            raise ValidationError("Product does not exist")
+            raise ValidationError("Product not found. Refresh the product list.")
 
         user = database.get_user_by_id(user_id)
-
         if user is None:
-            raise ValidationError("User does not exist")
+            raise ValidationError("User not found. Please log in again.")
 
         if quantity > product["quantity"]:
-            raise ValidationError("Insufficient stock")
+            raise ValidationError("Insufficient stock.")
 
-        unit_price = product["selling_price"]
+        database.update_stock_and_record_transaction(
+            product_id,
+            user_id,
+            "OUT",
+            quantity,
+            product["selling_price"],
+            note
+        )
 
-        try:
+    except sqlite3.Error as error:
+        raise ValidationError("Database error. Please try again.") from error
+    except ValueError as error:
+        raise ValidationError("Could not complete the sale. Check available stock.") from error
 
-            database.update_stock_and_record_transaction(
-                product_id,
-                user_id,
-                "OUT",
-                quantity,
-                unit_price,
-                note
-            )
-
-            return True
-
-        except (ValueError, Exception) as error:
-
-            raise ValidationError(str(error))
+    return True
 
 
 def get_dashboard_data():
@@ -374,7 +365,6 @@ def move_products_and_delete_category(old_category_id, new_category_id=None):
 
 
 def delete_product(product_id):
-    import sqlite3
     validate_positive_id(product_id, "Product ID")
     try:
         return database.delete_product(product_id)

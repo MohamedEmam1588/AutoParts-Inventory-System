@@ -23,7 +23,7 @@ class InventoryApp:
             "text": "#1E293B",
             "muted": "#64748B",
             "success": "#16A34A",
-            "danger": "#DC2626"
+            "danger": "#DC2626",
         }
 
         self.setup_style()
@@ -32,7 +32,6 @@ class InventoryApp:
         services.ensure_default_admin()
 
         self.show_login()
-
 
     def setup_style(self):
 
@@ -46,22 +45,21 @@ class InventoryApp:
             foreground="#1E293B",
             rowheight=32,
             fieldbackground="white",
-            font=("Segoe UI", 10)
+            font=("Segoe UI", 10),
         )
 
         style.configure(
             "Treeview.Heading",
             font=("Segoe UI", 10, "bold"),
             background="#E2E8F0",
-            foreground="#1E293B"
+            foreground="#1E293B",
         )
 
         style.map(
             "Treeview",
             background=[("selected", "#BFDBFE")],
-            foreground=[("selected", "#1E293B")]
+            foreground=[("selected", "#1E293B")],
         )
-
 
     def clear_window(self):
 
@@ -82,7 +80,7 @@ class InventoryApp:
             font=("Segoe UI", 10, "bold"),
             padx=15,
             pady=9,
-            cursor="hand2"
+            cursor="hand2",
         )
 
     def create_title(self, parent, text):
@@ -92,9 +90,8 @@ class InventoryApp:
             text=text,
             font=("Segoe UI", 22, "bold"),
             bg=self.colors["background"],
-            fg=self.colors["text"]
+            fg=self.colors["text"],
         ).pack(anchor="w", padx=25, pady=(20, 15))
-
 
     def show_login(self):
 
@@ -102,25 +99,16 @@ class InventoryApp:
 
         self.root.configure(bg=self.colors["background"])
 
-        container = tk.Frame(
-            self.root,
-            bg="white",
-            padx=45,
-            pady=40
-        )
+        container = tk.Frame(self.root, bg="white", padx=45, pady=40)
 
-        container.place(
-            relx=0.5,
-            rely=0.5,
-            anchor="center"
-        )
+        container.place(relx=0.5, rely=0.5, anchor="center")
 
         tk.Label(
             container,
             text="AutoParts",
             font=("Segoe UI", 27, "bold"),
             bg="white",
-            fg=self.colors["primary"]
+            fg=self.colors["primary"],
         ).pack(pady=(0, 5))
 
         tk.Label(
@@ -128,55 +116,32 @@ class InventoryApp:
             text="Inventory Management System",
             font=("Segoe UI", 10),
             bg="white",
-            fg=self.colors["muted"]
+            fg=self.colors["muted"],
         ).pack(pady=(0, 25))
 
         tk.Label(
-            container,
-            text="Username",
-            bg="white",
-            font=("Segoe UI", 10, "bold")
+            container, text="Username", bg="white", font=("Segoe UI", 10, "bold")
         ).pack(anchor="w")
 
-        self.username_entry = ttk.Entry(
-            container,
-            width=35,
-            font=("Segoe UI", 11)
-        )
+        self.username_entry = ttk.Entry(container, width=35, font=("Segoe UI", 11))
         self.username_entry.pack(pady=(5, 15), ipady=6)
 
         tk.Label(
-            container,
-            text="Password",
-            bg="white",
-            font=("Segoe UI", 10, "bold")
+            container, text="Password", bg="white", font=("Segoe UI", 10, "bold")
         ).pack(anchor="w")
 
         self.password_entry = ttk.Entry(
-            container,
-            width=35,
-            show="*",
-            font=("Segoe UI", 11)
+            container, width=35, show="*", font=("Segoe UI", 11)
         )
         self.password_entry.pack(pady=(5, 20), ipady=6)
 
-        self.create_button(
-            container,
-            "Login",
-            self.login
-        ).pack(fill="x")
+        self.create_button(container, "Login", self.login).pack(fill="x")
 
-        self.create_button(
-            container,
-            "Sign Up",
-            self.show_signup,
-            "#64748B"
-        ).pack(fill="x", pady=(8, 0))
-
-        self.password_entry.bind(
-            "<Return>",
-            lambda event: self.login()
+        self.create_button(container, "Sign Up", self.show_signup, "#64748B").pack(
+            fill="x", pady=(8, 0)
         )
+
+        self.password_entry.bind("<Return>", lambda event: self.login())
 
         self.username_entry.focus()
 
@@ -187,17 +152,26 @@ class InventoryApp:
         container = tk.Frame(self.root, bg="white", padx=45, pady=35)
         container.place(relx=0.5, rely=0.5, anchor="center")
 
-        tk.Label(container, text="Create Account", font=("Segoe UI", 23, "bold"),
-                bg="white", fg=self.colors["primary"]).pack(pady=(0, 20))
+        tk.Label(
+            container,
+            text="Create Account",
+            font=("Segoe UI", 23, "bold"),
+            bg="white",
+            fg=self.colors["primary"],
+        ).pack(pady=(0, 20))
 
         entries = {}
         for label, key, hidden in [
             ("Username", "username", False),
             ("Password", "password", True),
-            ("Confirm Password", "confirm", True)
+            ("Confirm Password", "confirm", True),
         ]:
-            tk.Label(container, text=label, bg="white", font=("Segoe UI", 10, "bold")).pack(anchor="w")
-            entry = ttk.Entry(container, width=35, font=("Segoe UI", 11), show="*" if hidden else "")
+            tk.Label(
+                container, text=label, bg="white", font=("Segoe UI", 10, "bold")
+            ).pack(anchor="w")
+            entry = ttk.Entry(
+                container, width=35, font=("Segoe UI", 11), show="*" if hidden else ""
+            )
             entry.pack(pady=(5, 13), ipady=5)
             entries[key] = entry
 
@@ -206,15 +180,19 @@ class InventoryApp:
                 services.register_user(
                     entries["username"].get(),
                     entries["password"].get(),
-                    entries["confirm"].get()
+                    entries["confirm"].get(),
                 )
                 messagebox.showinfo("Success", "Account created. You can now log in.")
                 self.show_login()
             except Exception as error:
                 messagebox.showerror("Sign Up Failed", str(error), parent=container)
 
-        self.create_button(container, "Create Account", create_account).pack(fill="x", pady=(5, 8))
-        self.create_button(container, "Back to Login", self.show_login, "#64748B").pack(fill="x")
+        self.create_button(container, "Create Account", create_account).pack(
+            fill="x", pady=(5, 8)
+        )
+        self.create_button(container, "Back to Login", self.show_login, "#64748B").pack(
+            fill="x"
+        )
         entries["username"].focus()
 
     def login(self):
@@ -238,23 +216,16 @@ class InventoryApp:
 
         except Exception as error:
 
-            messagebox.showerror(
-                "Login Failed",
-                str(error)
-            )
+            messagebox.showerror("Login Failed", str(error))
 
     def logout(self):
 
-        result = messagebox.askyesno(
-            "Logout",
-            "Are you sure you want to logout?"
-        )
+        result = messagebox.askyesno("Logout", "Are you sure you want to logout?")
 
         if result:
 
             self.current_user = None
             self.show_login()
-
 
     def build_layout(self, page_title):
 
@@ -262,11 +233,7 @@ class InventoryApp:
 
         self.root.configure(bg=self.colors["background"])
 
-        sidebar = tk.Frame(
-            self.root,
-            bg=self.colors["secondary"],
-            width=220
-        )
+        sidebar = tk.Frame(self.root, bg=self.colors["secondary"], width=220)
 
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
@@ -276,7 +243,7 @@ class InventoryApp:
             text="AutoParts",
             font=("Segoe UI", 21, "bold"),
             bg=self.colors["secondary"],
-            fg="white"
+            fg="white",
         ).pack(pady=(30, 5))
 
         tk.Label(
@@ -284,7 +251,7 @@ class InventoryApp:
             text="Inventory System",
             font=("Segoe UI", 9),
             bg=self.colors["secondary"],
-            fg="#94A3B8"
+            fg="#94A3B8",
         ).pack(pady=(0, 30))
 
         menu_items = [
@@ -293,7 +260,7 @@ class InventoryApp:
             ("Categories", self.show_categories),
             ("Stock In", self.show_stock_in),
             ("Sales", self.show_sale),
-            ("Reports", self.show_reports)
+            ("Reports", self.show_reports),
         ]
 
         for text, command in menu_items:
@@ -311,7 +278,7 @@ class InventoryApp:
                 padx=25,
                 pady=13,
                 font=("Segoe UI", 11),
-                cursor="hand2"
+                cursor="hand2",
             ).pack(fill="x")
 
         tk.Button(
@@ -326,25 +293,14 @@ class InventoryApp:
             padx=25,
             pady=13,
             font=("Segoe UI", 11),
-            cursor="hand2"
+            cursor="hand2",
         ).pack(side="bottom", fill="x", pady=15)
 
-        main = tk.Frame(
-            self.root,
-            bg=self.colors["background"]
-        )
+        main = tk.Frame(self.root, bg=self.colors["background"])
 
-        main.pack(
-            side="right",
-            fill="both",
-            expand=True
-        )
+        main.pack(side="right", fill="both", expand=True)
 
-        header = tk.Frame(
-            main,
-            bg="white",
-            height=65
-        )
+        header = tk.Frame(main, bg="white", height=65)
 
         header.pack(fill="x")
         header.pack_propagate(False)
@@ -354,7 +310,7 @@ class InventoryApp:
             text=page_title,
             font=("Segoe UI", 15, "bold"),
             bg="white",
-            fg=self.colors["text"]
+            fg=self.colors["text"],
         ).pack(side="left", padx=25)
 
         username = self.current_user["username"]
@@ -364,18 +320,14 @@ class InventoryApp:
             text=f"Welcome, {username}",
             font=("Segoe UI", 10),
             bg="white",
-            fg=self.colors["muted"]
+            fg=self.colors["muted"],
         ).pack(side="right", padx=25)
 
-        content = tk.Frame(
-            main,
-            bg=self.colors["background"]
-        )
+        content = tk.Frame(main, bg=self.colors["background"])
 
         content.pack(fill="both", expand=True)
 
         return content
-
 
     def show_dashboard(self):
 
@@ -385,39 +337,26 @@ class InventoryApp:
         try:
             stats = services.get_dashboard_stats()
 
-            cards_frame = tk.Frame(
-                content,
-                bg=self.colors["background"]
-            )
+            cards_frame = tk.Frame(content, bg=self.colors["background"])
             cards_frame.pack(fill="x", padx=25)
 
             cards = [
                 ("Total Products", stats["total_products"], "#2563EB"),
                 ("Categories", stats["total_categories"], "#7C3AED"),
                 ("Stock Quantity", stats["total_stock_quantity"], "#16A34A"),
-                ("Transactions", stats["total_transactions"], "#EA580C")
+                ("Transactions", stats["total_transactions"], "#EA580C"),
             ]
 
             for title, value, color in cards:
-                card = tk.Frame(
-                    cards_frame,
-                    bg="white",
-                    padx=18,
-                    pady=15
-                )
-                card.pack(
-                    side="left",
-                    fill="both",
-                    expand=True,
-                    padx=6
-                )
+                card = tk.Frame(cards_frame, bg="white", padx=18, pady=15)
+                card.pack(side="left", fill="both", expand=True, padx=6)
 
                 tk.Label(
                     card,
                     text=title,
                     font=("Segoe UI", 10),
                     bg="white",
-                    fg=self.colors["muted"]
+                    fg=self.colors["muted"],
                 ).pack(anchor="w")
 
                 tk.Label(
@@ -425,7 +364,7 @@ class InventoryApp:
                     text=str(value),
                     font=("Segoe UI", 22, "bold"),
                     bg="white",
-                    fg=color
+                    fg=color,
                 ).pack(anchor="w", pady=(6, 0))
 
             panels = tk.Frame(content, bg=self.colors["background"])
@@ -439,21 +378,18 @@ class InventoryApp:
                 text="Low Stock",
                 font=("Segoe UI", 14, "bold"),
                 bg="white",
-                fg=self.colors["danger"]
+                fg=self.colors["danger"],
             ).pack(anchor="w", padx=12, pady=12)
 
             low_columns = ("product", "quantity", "minimum")
             low_tree = ttk.Treeview(
-                low_frame,
-                columns=low_columns,
-                show="headings",
-                height=12
+                low_frame, columns=low_columns, show="headings", height=12
             )
 
             for column, heading, width in [
                 ("product", "Product", 150),
                 ("quantity", "Qty", 65),
-                ("minimum", "Minimum", 75)
+                ("minimum", "Minimum", 75),
             ]:
                 low_tree.heading(column, text=heading)
                 low_tree.column(column, width=width, anchor="center")
@@ -468,8 +404,8 @@ class InventoryApp:
                     values=(
                         product["name"],
                         product["quantity"],
-                        product["minimum_quantity"]
-                    )
+                        product["minimum_quantity"],
+                    ),
                 )
 
             if not low_products:
@@ -478,7 +414,7 @@ class InventoryApp:
                     text="No low-stock products.",
                     bg="white",
                     fg=self.colors["success"],
-                    font=("Segoe UI", 10)
+                    font=("Segoe UI", 10),
                 ).pack(pady=(0, 12))
 
             transactions_frame = tk.Frame(panels, bg="white")
@@ -489,22 +425,19 @@ class InventoryApp:
                 text="Recent Transactions",
                 font=("Segoe UI", 14, "bold"),
                 bg="white",
-                fg=self.colors["text"]
+                fg=self.colors["text"],
             ).pack(anchor="w", padx=12, pady=12)
 
             columns = ("product", "type", "quantity", "date")
             tree = ttk.Treeview(
-                transactions_frame,
-                columns=columns,
-                show="headings",
-                height=12
+                transactions_frame, columns=columns, show="headings", height=12
             )
 
             headings = {
                 "product": "Product",
                 "type": "Type",
                 "quantity": "Qty",
-                "date": "Date"
+                "date": "Date",
             }
 
             for column, heading in headings.items():
@@ -522,16 +455,12 @@ class InventoryApp:
                         transaction["product_name"],
                         transaction["transaction_type"],
                         transaction["quantity"],
-                        transaction["transaction_date"]
-                    )
+                        transaction["transaction_date"],
+                    ),
                 )
 
         except Exception as error:
-            messagebox.showerror(
-                "Dashboard Error",
-                str(error)
-            )
-
+            messagebox.showerror("Dashboard Error", str(error))
 
     def show_products(self):
 
@@ -539,60 +468,37 @@ class InventoryApp:
 
         self.create_title(content, "Products Management")
 
-        toolbar = tk.Frame(
-            content,
-            bg=self.colors["background"]
-        )
+        toolbar = tk.Frame(content, bg=self.colors["background"])
         toolbar.pack(fill="x", padx=25, pady=10)
 
-        self.search_entry = ttk.Entry(
-            toolbar,
-            width=30,
-            font=("Segoe UI", 11)
-        )
+        self.search_entry = ttk.Entry(toolbar, width=30, font=("Segoe UI", 11))
         self.search_entry.pack(side="left", padx=(0, 8), ipady=5)
 
-        self.create_button(
-            toolbar,
-            "Search",
-            self.search_products
-        ).pack(side="left", padx=4)
+        self.create_button(toolbar, "Search", self.search_products).pack(
+            side="left", padx=4
+        )
+
+        self.create_button(toolbar, "Show All", self.load_products, "#64748B").pack(
+            side="left", padx=4
+        )
 
         self.create_button(
-            toolbar,
-            "Show All",
-            self.load_products,
-            "#64748B"
-        ).pack(side="left", padx=4)
-
-        self.create_button(
-            toolbar,
-            "Add Product",
-            self.add_product_dialog,
-            self.colors["success"]
+            toolbar, "Add Product", self.add_product_dialog, self.colors["success"]
         ).pack(side="right", padx=4)
 
         self.create_button(
-            toolbar,
-            "+ Category",
-            self.add_category_dialog,
-            "#7C3AED"
+            toolbar, "+ Category", self.add_category_dialog, "#7C3AED"
         ).pack(side="right", padx=4)
 
         self.create_button(
             toolbar,
             "Delete Category",
             self.delete_category_dialog,
-            self.colors["danger"]
+            self.colors["danger"],
         ).pack(side="right", padx=4)
 
         table_frame = tk.Frame(content, bg="white")
-        table_frame.pack(
-            fill="both",
-            expand=True,
-            padx=25,
-            pady=10
-        )
+        table_frame.pack(fill="both", expand=True, padx=25, pady=10)
 
         columns = (
             "serial",
@@ -602,14 +508,10 @@ class InventoryApp:
             "quantity",
             "minimum_quantity",
             "purchase_price",
-            "selling_price"
+            "selling_price",
         )
 
-        self.products_tree = ttk.Treeview(
-            table_frame,
-            columns=columns,
-            show="headings"
-        )
+        self.products_tree = ttk.Treeview(table_frame, columns=columns, show="headings")
 
         headings = {
             "serial": "Serial No.",
@@ -619,56 +521,36 @@ class InventoryApp:
             "quantity": "Quantity",
             "minimum_quantity": "Minimum Quantity",
             "purchase_price": "Purchase Price",
-            "selling_price": "Selling Price"
+            "selling_price": "Selling Price",
         }
 
         for column, heading in headings.items():
 
             self.products_tree.heading(column, text=heading)
-            self.products_tree.column(
-                column,
-                width=140,
-                anchor="center"
-            )
+            self.products_tree.column(column, width=140, anchor="center")
 
         scrollbar = ttk.Scrollbar(
-            table_frame,
-            orient="vertical",
-            command=self.products_tree.yview
+            table_frame, orient="vertical", command=self.products_tree.yview
         )
 
-        self.products_tree.configure(
-            yscrollcommand=scrollbar.set
-        )
+        self.products_tree.configure(yscrollcommand=scrollbar.set)
 
-        self.products_tree.pack(
-            side="left",
-            fill="both",
-            expand=True,
-            padx=10,
-            pady=10
-        )
+        self.products_tree.pack(side="left", fill="both", expand=True, padx=10, pady=10)
 
         scrollbar.pack(side="right", fill="y")
 
-        buttons = tk.Frame(
-            content,
-            bg=self.colors["background"]
-        )
+        buttons = tk.Frame(content, bg=self.colors["background"])
         buttons.pack(fill="x", padx=25, pady=(5, 20))
 
         self.create_button(
-            buttons,
-            "Edit Selected",
-            self.edit_product_dialog,
-            "#D97706"
+            buttons, "Edit Selected", self.edit_product_dialog, "#D97706"
         ).pack(side="left", padx=5)
 
         self.create_button(
             buttons,
             "Delete Selected",
             self.delete_selected_product,
-            self.colors["danger"]
+            self.colors["danger"],
         ).pack(side="left", padx=5)
 
         self.load_products()
@@ -697,8 +579,8 @@ class InventoryApp:
                     product["quantity"],
                     product["minimum_quantity"],
                     product["purchase_price"],
-                    product["selling_price"]
-                )
+                    product["selling_price"],
+                ),
             )
 
     def search_products(self):
@@ -720,27 +602,20 @@ class InventoryApp:
         toolbar = tk.Frame(content, bg=self.colors["background"])
         toolbar.pack(fill="x", padx=25, pady=10)
 
-        self.create_button(
-            toolbar,
-            "Refresh",
-            self.show_categories,
-            "#64748B"
-        ).pack(side="right")
+        self.create_button(toolbar, "Refresh", self.show_categories, "#64748B").pack(
+            side="right"
+        )
 
         table_frame = tk.Frame(content, bg="white")
         table_frame.pack(fill="both", expand=True, padx=25, pady=10)
 
         columns = ("id", "name", "products_count")
-        tree = ttk.Treeview(
-            table_frame,
-            columns=columns,
-            show="headings"
-        )
+        tree = ttk.Treeview(table_frame, columns=columns, show="headings")
 
         headings = {
             "id": "ID",
             "name": "Category Name",
-            "products_count": "Number of Products"
+            "products_count": "Number of Products",
         }
 
         for column, heading in headings.items():
@@ -759,13 +634,12 @@ class InventoryApp:
                     values=(
                         category["id"],
                         category["name"],
-                        category["products_count"]
-                    )
+                        category["products_count"],
+                    ),
                 )
 
         except Exception as error:
             messagebox.showerror("Categories Error", str(error))
-
 
     def add_category_dialog(self):
 
@@ -782,14 +656,10 @@ class InventoryApp:
             text="New Category",
             font=("Segoe UI", 17, "bold"),
             bg="white",
-            fg=self.colors["text"]
+            fg=self.colors["text"],
         ).pack(pady=20)
 
-        entry = ttk.Entry(
-            window,
-            font=("Segoe UI", 11),
-            width=30
-        )
+        entry = ttk.Entry(window, font=("Segoe UI", 11), width=30)
         entry.pack(pady=10, ipady=5)
 
         def save_category():
@@ -805,24 +675,15 @@ class InventoryApp:
 
                 window.destroy()
 
-                messagebox.showinfo(
-                    "Success",
-                    "Category added successfully."
-                )
+                messagebox.showinfo("Success", "Category added successfully.")
 
             except Exception as error:
 
-                messagebox.showerror(
-                    "Error",
-                    str(error),
-                    parent=window
-                )
+                messagebox.showerror("Error", str(error), parent=window)
 
-        self.create_button(
-            window,
-            "Save Category",
-            save_category
-        ).pack(fill="x", padx=30, pady=15)
+        self.create_button(window, "Save Category", save_category).pack(
+            fill="x", padx=30, pady=15
+        )
 
     def delete_category_dialog(self):
 
@@ -830,8 +691,7 @@ class InventoryApp:
 
         if not categories:
             messagebox.showwarning(
-                "No Categories",
-                "There are no categories to delete."
+                "No Categories", "There are no categories to delete."
             )
             return
 
@@ -842,44 +702,26 @@ class InventoryApp:
         window.transient(self.root)
         window.grab_set()
 
-        tk.Label(
-            window,
-            text="Delete Category",
-            font=("Segoe UI", 16, "bold")
-        ).pack(pady=15)
+        tk.Label(window, text="Delete Category", font=("Segoe UI", 16, "bold")).pack(
+            pady=15
+        )
 
-        category_options = {
-            category["name"]: category["id"]
-            for category in categories
-        }
+        category_options = {category["name"]: category["id"] for category in categories}
 
         tk.Label(window, text="Category to delete:").pack(pady=5)
 
         old_combo = ttk.Combobox(
-            window,
-            values=list(category_options.keys()),
-            state="readonly"
+            window, values=list(category_options.keys()), state="readonly"
         )
         old_combo.pack(fill="x", padx=25)
         old_combo.current(0)
 
-        tk.Label(
-            window,
-            text="Move its products to:"
-        ).pack(pady=12)
+        tk.Label(window, text="Move its products to:").pack(pady=12)
 
-        new_combo = ttk.Combobox(
-            window,
-            values=[],
-            state="readonly"
-        )
+        new_combo = ttk.Combobox(window, values=[], state="readonly")
         new_combo.pack(fill="x", padx=25)
 
-        info_label = tk.Label(
-            window,
-            text="",
-            font=("Segoe UI", 9)
-        )
+        info_label = tk.Label(window, text="", font=("Segoe UI", 9))
         info_label.pack(pady=10)
 
         def update_options(event=None):
@@ -903,9 +745,7 @@ class InventoryApp:
             count = services.get_category_product_count(old_id)
 
             if count > 0:
-                info_label.config(
-                    text=f"{count} product(s) will be moved."
-                )
+                info_label.config(text=f"{count} product(s) will be moved.")
                 if available_categories:
                     new_combo.config(state="readonly")
                 else:
@@ -914,9 +754,7 @@ class InventoryApp:
                         text="Move or delete the products first. No other category exists."
                     )
             else:
-                info_label.config(
-                    text="This category has no products."
-                )
+                info_label.config(text="This category has no products.")
                 new_combo.config(state="disabled")
 
         def confirm_delete():
@@ -937,18 +775,17 @@ class InventoryApp:
                 messagebox.showwarning(
                     "Cannot Delete Category",
                     "This category contains products. Create another category to move them to first.",
-                    parent=window
+                    parent=window,
                 )
                 return
 
             detail = (
                 "Its products will be moved to the selected category."
-                if count > 0 else "This category has no products."
+                if count > 0
+                else "This category has no products."
             )
             confirm = messagebox.askyesno(
-                "Confirm Delete",
-                f"Delete '{old_name}'?\n\n" + detail,
-                parent=window
+                "Confirm Delete", f"Delete '{old_name}'?\n\n" + detail, parent=window
             )
 
             if not confirm:
@@ -956,8 +793,7 @@ class InventoryApp:
 
             try:
                 moved_count = services.move_products_and_delete_category(
-                    old_id,
-                    new_id if count > 0 else None
+                    old_id, new_id if count > 0 else None
                 )
 
                 window.destroy()
@@ -967,27 +803,19 @@ class InventoryApp:
                 messagebox.showinfo(
                     "Success",
                     f"Category deleted successfully.\n"
-                    f"{moved_count} product(s) moved."
+                    f"{moved_count} product(s) moved.",
                 )
 
             except Exception as error:
-                messagebox.showerror(
-                    "Delete Error",
-                    str(error),
-                    parent=window
-                )
+                messagebox.showerror("Delete Error", str(error), parent=window)
 
         old_combo.bind("<<ComboboxSelected>>", update_options)
 
         self.create_button(
-            window,
-            "Confirm Delete",
-            confirm_delete,
-            self.colors["danger"]
+            window, "Confirm Delete", confirm_delete, self.colors["danger"]
         ).pack(fill="x", padx=25, pady=15)
 
         update_options()
-
 
     def product_form(self, product=None):
 
@@ -1006,7 +834,7 @@ class InventoryApp:
             text="Edit Product" if is_edit else "New Product",
             font=("Segoe UI", 18, "bold"),
             bg="white",
-            fg=self.colors["text"]
+            fg=self.colors["text"],
         ).pack(pady=15)
 
         form = tk.Frame(window, bg="white", padx=30)
@@ -1019,7 +847,7 @@ class InventoryApp:
                 text=text,
                 font=("Segoe UI", 10, "bold"),
                 bg="white",
-                fg=self.colors["text"]
+                fg=self.colors["text"],
             ).pack(anchor="w", pady=(8, 4))
 
         create_label("Product Name")
@@ -1031,16 +859,13 @@ class InventoryApp:
 
         categories = services.get_all_categories()
 
-        category_options = {
-            category["name"]: category["id"]
-            for category in categories
-        }
+        category_options = {category["name"]: category["id"] for category in categories}
 
         category_combo = ttk.Combobox(
             form,
             values=list(category_options.keys()),
             state="readonly",
-            font=("Segoe UI", 11)
+            font=("Segoe UI", 11),
         )
         category_combo.pack(fill="x", ipady=5)
 
@@ -1094,10 +919,10 @@ class InventoryApp:
                 quantity = int(quantity_entry.get())
                 minimum_quantity = int(minimum_quantity_entry.get())
                 purchase_price = services.validate_price(
-                purchase_entry.get(), "Purchase price"
+                    purchase_entry.get(), "Purchase price"
                 )
                 selling_price = services.validate_price(
-                selling_entry.get(), "Selling price"
+                    selling_entry.get(), "Selling price"
                 )
 
                 if quantity < 0:
@@ -1118,7 +943,7 @@ class InventoryApp:
                         quantity,
                         purchase_price,
                         selling_price,
-                        minimum_quantity
+                        minimum_quantity,
                     )
 
                     message = "Product updated successfully."
@@ -1131,7 +956,7 @@ class InventoryApp:
                         quantity,
                         purchase_price,
                         selling_price,
-                        minimum_quantity
+                        minimum_quantity,
                     )
 
                     message = "Product added successfully."
@@ -1144,25 +969,15 @@ class InventoryApp:
 
             except ValueError as error:
 
-                messagebox.showerror(
-                    "Invalid Data",
-                    str(error),
-                    parent=window
-                )
+                messagebox.showerror("Invalid Data", str(error), parent=window)
 
             except Exception as error:
 
-                messagebox.showerror(
-                    "Error",
-                    str(error),
-                    parent=window
-                )
+                messagebox.showerror("Error", str(error), parent=window)
 
-        self.create_button(
-            window,
-            "Save Product",
-            save_product
-        ).pack(fill="x", padx=30, pady=15)
+        self.create_button(window, "Save Product", save_product).pack(
+            fill="x", padx=30, pady=15
+        )
 
     def add_product_dialog(self):
 
@@ -1170,10 +985,7 @@ class InventoryApp:
 
         if not categories:
 
-            messagebox.showwarning(
-                "No Categories",
-                "Please add a category first."
-            )
+            messagebox.showwarning("No Categories", "Please add a category first.")
             return
 
         self.product_form()
@@ -1185,21 +997,15 @@ class InventoryApp:
         if not selected:
 
             messagebox.showwarning(
-                "Selection Required",
-                "Please select a product first."
+                "Selection Required", "Please select a product first."
             )
             return
 
-        values = self.products_tree.item(
-            selected[0],
-            "values"
-        )
+        values = self.products_tree.item(selected[0], "values")
 
         try:
 
-            product = services.get_product_by_id(
-                int(values[1])
-            )
+            product = services.get_product_by_id(int(values[1]))
 
             if product is None:
                 raise ValueError("Product not found.")
@@ -1208,24 +1014,20 @@ class InventoryApp:
 
         except Exception as error:
 
-            messagebox.showerror(
-                "Error",
-                str(error)
-            )
+            messagebox.showerror("Error", str(error))
 
     def delete_selected_product(self):
         selected = self.products_tree.selection()
         if not selected:
-            messagebox.showwarning("Selection Required", "Please select a product first.")
+            messagebox.showwarning(
+                "Selection Required", "Please select a product first."
+            )
             return
 
         values = self.products_tree.item(selected[0], "values")
         product_id, product_name = int(values[1]), values[2]
 
-        if not messagebox.askyesno(
-            "Delete Product",
-            f"Delete {product_name}?"
-        ):
+        if not messagebox.askyesno("Delete Product", f"Delete {product_name}?"):
             return
 
         try:
@@ -1235,7 +1037,6 @@ class InventoryApp:
             messagebox.showinfo("Success", "Product deleted successfully.")
         except Exception as error:
             messagebox.showerror("Delete Error", str(error))
-
 
     def get_product_options(self):
 
@@ -1248,26 +1049,15 @@ class InventoryApp:
 
         return products, options
 
-
     def show_stock_in(self):
 
         content = self.build_layout("Stock In")
 
         self.create_title(content, "Add Stock")
 
-        form = tk.Frame(
-            content,
-            bg="white",
-            padx=35,
-            pady=30
-        )
+        form = tk.Frame(content, bg="white", padx=35, pady=30)
 
-        form.pack(
-            anchor="n",
-            fill="x",
-            padx=30,
-            pady=15
-        )
+        form.pack(anchor="n", fill="x", padx=30, pady=15)
 
         products, options = self.get_product_options()
 
@@ -1278,42 +1068,30 @@ class InventoryApp:
                 text="No products available. Add a product first.",
                 bg="white",
                 fg=self.colors["danger"],
-                font=("Segoe UI", 11)
+                font=("Segoe UI", 11),
             ).pack(anchor="w")
 
             return
 
         tk.Label(
-            form,
-            text="Select Product",
-            bg="white",
-            font=("Segoe UI", 10, "bold")
+            form, text="Select Product", bg="white", font=("Segoe UI", 10, "bold")
         ).pack(anchor="w")
 
         product_combo = ttk.Combobox(
-            form,
-            values=list(options.keys()),
-            state="readonly",
-            font=("Segoe UI", 11)
+            form, values=list(options.keys()), state="readonly", font=("Segoe UI", 11)
         )
         product_combo.pack(fill="x", pady=(5, 15), ipady=5)
         product_combo.current(0)
 
         tk.Label(
-            form,
-            text="Quantity to Add",
-            bg="white",
-            font=("Segoe UI", 10, "bold")
+            form, text="Quantity to Add", bg="white", font=("Segoe UI", 10, "bold")
         ).pack(anchor="w")
 
         quantity_entry = ttk.Entry(form, font=("Segoe UI", 11))
         quantity_entry.pack(fill="x", pady=(5, 15), ipady=5)
 
         tk.Label(
-            form,
-            text="Note (Optional)",
-            bg="white",
-            font=("Segoe UI", 10, "bold")
+            form, text="Note (Optional)", bg="white", font=("Segoe UI", 10, "bold")
         ).pack(anchor="w")
 
         note_entry = ttk.Entry(form, font=("Segoe UI", 11))
@@ -1332,34 +1110,19 @@ class InventoryApp:
                 quantity = int(quantity_entry.get())
                 note = note_entry.get().strip()
 
-                services.stock_in(
-                    product_id,
-                    quantity,
-                    self.current_user["id"],
-                    note
-                )
+                services.stock_in(product_id, quantity, self.current_user["id"], note)
 
-                messagebox.showinfo(
-                    "Success",
-                    "Stock added successfully."
-                )
+                messagebox.showinfo("Success", "Stock added successfully.")
 
                 self.show_stock_in()
 
             except Exception as error:
 
-                messagebox.showerror(
-                    "Stock In Error",
-                    str(error)
-                )
+                messagebox.showerror("Stock In Error", str(error))
 
         self.create_button(
-            form,
-            "Add Stock",
-            submit_stock,
-            self.colors["success"]
+            form, "Add Stock", submit_stock, self.colors["success"]
         ).pack(fill="x")
-
 
     def show_sale(self):
 
@@ -1367,19 +1130,9 @@ class InventoryApp:
 
         self.create_title(content, "Record a Sale")
 
-        form = tk.Frame(
-            content,
-            bg="white",
-            padx=35,
-            pady=30
-        )
+        form = tk.Frame(content, bg="white", padx=35, pady=30)
 
-        form.pack(
-            anchor="n",
-            fill="x",
-            padx=30,
-            pady=15
-        )
+        form.pack(anchor="n", fill="x", padx=30, pady=15)
 
         products, options = self.get_product_options()
 
@@ -1390,42 +1143,30 @@ class InventoryApp:
                 text="No products available. Add a product first.",
                 bg="white",
                 fg=self.colors["danger"],
-                font=("Segoe UI", 11)
+                font=("Segoe UI", 11),
             ).pack(anchor="w")
 
             return
 
         tk.Label(
-            form,
-            text="Select Product",
-            bg="white",
-            font=("Segoe UI", 10, "bold")
+            form, text="Select Product", bg="white", font=("Segoe UI", 10, "bold")
         ).pack(anchor="w")
 
         product_combo = ttk.Combobox(
-            form,
-            values=list(options.keys()),
-            state="readonly",
-            font=("Segoe UI", 11)
+            form, values=list(options.keys()), state="readonly", font=("Segoe UI", 11)
         )
         product_combo.pack(fill="x", pady=(5, 15), ipady=5)
         product_combo.current(0)
 
         tk.Label(
-            form,
-            text="Quantity to Sell",
-            bg="white",
-            font=("Segoe UI", 10, "bold")
+            form, text="Quantity to Sell", bg="white", font=("Segoe UI", 10, "bold")
         ).pack(anchor="w")
 
         quantity_entry = ttk.Entry(form, font=("Segoe UI", 11))
         quantity_entry.pack(fill="x", pady=(5, 15), ipady=5)
 
         tk.Label(
-            form,
-            text="Note (Optional)",
-            bg="white",
-            font=("Segoe UI", 10, "bold")
+            form, text="Note (Optional)", bg="white", font=("Segoe UI", 10, "bold")
         ).pack(anchor="w")
 
         note_entry = ttk.Entry(form, font=("Segoe UI", 11))
@@ -1445,59 +1186,35 @@ class InventoryApp:
                 note = note_entry.get().strip()
 
                 services.sell_product(
-                    product_id,
-                    quantity,
-                    self.current_user["id"],
-                    note
+                    product_id, quantity, self.current_user["id"], note
                 )
 
-                messagebox.showinfo(
-                    "Success",
-                    "Sale recorded successfully."
-                )
+                messagebox.showinfo("Success", "Sale recorded successfully.")
 
                 self.show_sale()
 
             except Exception as error:
 
-                messagebox.showerror(
-                    "Sale Error",
-                    str(error)
-                )
+                messagebox.showerror("Sale Error", str(error))
 
         self.create_button(
-            form,
-            "Confirm Sale",
-            submit_sale,
-            self.colors["success"]
+            form, "Confirm Sale", submit_sale, self.colors["success"]
         ).pack(fill="x")
-
 
     def show_reports(self):
 
         content = self.build_layout("Reports")
         self.create_title(content, "Stock Transactions Report")
 
-        toolbar = tk.Frame(
-            content,
-            bg=self.colors["background"]
-        )
+        toolbar = tk.Frame(content, bg=self.colors["background"])
         toolbar.pack(fill="x", padx=25, pady=8)
 
         self.create_button(
-            toolbar,
-            "Export CSV",
-            self.export_report,
-            self.colors["success"]
+            toolbar, "Export CSV", self.export_report, self.colors["success"]
         ).pack(side="right")
 
         table_frame = tk.Frame(content, bg="white")
-        table_frame.pack(
-            fill="both",
-            expand=True,
-            padx=25,
-            pady=10
-        )
+        table_frame.pack(fill="both", expand=True, padx=25, pady=10)
 
         columns = (
             "id",
@@ -1508,14 +1225,10 @@ class InventoryApp:
             "price",
             "total_price",
             "date",
-            "note"
+            "note",
         )
 
-        self.reports_tree = ttk.Treeview(
-            table_frame,
-            columns=columns,
-            show="headings"
-        )
+        self.reports_tree = ttk.Treeview(table_frame, columns=columns, show="headings")
 
         headings = {
             "id": "ID",
@@ -1526,31 +1239,19 @@ class InventoryApp:
             "price": "Unit Price",
             "total_price": "Total Price",
             "date": "Date",
-            "note": "Note"
+            "note": "Note",
         }
 
         for column, heading in headings.items():
             self.reports_tree.heading(column, text=heading)
-            self.reports_tree.column(
-                column,
-                width=120,
-                anchor="center"
-            )
+            self.reports_tree.column(column, width=120, anchor="center")
 
         scrollbar = ttk.Scrollbar(
-            table_frame,
-            orient="vertical",
-            command=self.reports_tree.yview
+            table_frame, orient="vertical", command=self.reports_tree.yview
         )
         self.reports_tree.configure(yscrollcommand=scrollbar.set)
 
-        self.reports_tree.pack(
-            side="left",
-            fill="both",
-            expand=True,
-            padx=10,
-            pady=10
-        )
+        self.reports_tree.pack(side="left", fill="both", expand=True, padx=10, pady=10)
         scrollbar.pack(side="right", fill="y")
 
         try:
@@ -1569,22 +1270,19 @@ class InventoryApp:
                         transaction["unit_price"],
                         transaction["quantity"] * transaction["unit_price"],
                         transaction["transaction_date"],
-                        transaction["note"]
-                    )
+                        transaction["note"],
+                    ),
                 )
 
         except Exception as error:
-            messagebox.showerror(
-                "Reports Error",
-                str(error)
-            )
+            messagebox.showerror("Reports Error", str(error))
 
     def export_report(self):
 
         file_path = filedialog.asksaveasfilename(
             defaultextension=".csv",
             filetypes=[("CSV Files", "*.csv")],
-            title="Save Transactions Report"
+            title="Save Transactions Report",
         )
 
         if not file_path:
@@ -1594,15 +1292,8 @@ class InventoryApp:
 
             services.export_transactions_csv(file_path)
 
-            messagebox.showinfo(
-                "Export Successful",
-                "Report exported successfully."
-            )
+            messagebox.showinfo("Export Successful", "Report exported successfully.")
 
         except Exception as error:
 
-            messagebox.showerror(
-                "Export Error",
-                str(error)
-            )
-
+            messagebox.showerror("Export Error", str(error))

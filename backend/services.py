@@ -5,6 +5,7 @@ import secrets
 import math
 import sqlite3
 
+
 class ValidationError(Exception):
     pass
 
@@ -14,10 +15,7 @@ def hash_password(password):
     salt = secrets.token_hex(16)
 
     password_hash = hashlib.pbkdf2_hmac(
-        "sha256",
-        password.encode("utf-8"),
-        salt.encode("utf-8"),
-        600000
+        "sha256", password.encode("utf-8"), salt.encode("utf-8"), 600000
     ).hex()
 
     return f"pbkdf2_sha256${salt}${password_hash}"
@@ -33,16 +31,10 @@ def verify_password(password, stored_hash):
             return False
 
         actual_hash = hashlib.pbkdf2_hmac(
-            "sha256",
-            password.encode("utf-8"),
-            salt.encode("utf-8"),
-            600000
+            "sha256", password.encode("utf-8"), salt.encode("utf-8"), 600000
         ).hex()
 
-        return hmac.compare_digest(
-            actual_hash,
-            expected_hash
-        )
+        return hmac.compare_digest(actual_hash, expected_hash)
 
     except (ValueError, AttributeError):
 
@@ -76,14 +68,14 @@ def validate_quantity(quantity, allow_zero=False):
 
 def validate_price(price, field_name):
     try:
-        
+
         price = float(price)
     except (ValueError, TypeError):
-        
+
         raise ValidationError(f"{field_name} must be a number")
 
     if not math.isfinite(price) or price <= 0:
-        
+
         raise ValidationError(f"{field_name} must be greater than zero")
 
     return price
@@ -106,12 +98,7 @@ def login(username, password):
 
 
 def add_product_service(
-    name,
-    category_id,
-    quantity,
-    purchase_price,
-    selling_price,
-    minimum_quantity=0
+    name, category_id, quantity, purchase_price, selling_price, minimum_quantity=0
 ):
 
     if not isinstance(name, str) or not name.strip():
@@ -122,22 +109,13 @@ def add_product_service(
     validate_quantity(quantity, allow_zero=True)
     validate_quantity(minimum_quantity, allow_zero=True)
 
-    purchase_price = validate_price(
-        purchase_price,
-        "Purchase price"
-    )
+    purchase_price = validate_price(purchase_price, "Purchase price")
 
-    selling_price = validate_price(
-        selling_price,
-        "Selling price"
-    )
+    selling_price = validate_price(selling_price, "Selling price")
 
     categories = database.get_all_categories()
 
-    category_exists = any(
-        category["id"] == category_id
-        for category in categories
-    )
+    category_exists = any(category["id"] == category_id for category in categories)
 
     if not category_exists:
         raise ValidationError("Category does not exist")
@@ -150,7 +128,7 @@ def add_product_service(
             quantity,
             purchase_price,
             selling_price,
-            minimum_quantity
+            minimum_quantity,
         )
 
         return product_id
@@ -175,18 +153,15 @@ def stock_in(product_id, quantity, user_id, note=""):
             raise ValidationError("User not found. Please log in again.")
 
         database.update_stock_and_record_transaction(
-            product_id,
-            user_id,
-            "IN",
-            quantity,
-            product["purchase_price"],
-            note
+            product_id, user_id, "IN", quantity, product["purchase_price"], note
         )
 
     except sqlite3.Error as error:
         raise ValidationError("Database error. Please try again.") from error
     except ValueError as error:
-        raise ValidationError("Could not update stock. Refresh the product list.") from error
+        raise ValidationError(
+            "Could not update stock. Refresh the product list."
+        ) from error
 
     return True
 
@@ -209,21 +184,17 @@ def sell_product(product_id, quantity, user_id, note=""):
             raise ValidationError("Insufficient stock.")
 
         database.update_stock_and_record_transaction(
-            product_id,
-            user_id,
-            "OUT",
-            quantity,
-            product["selling_price"],
-            note
+            product_id, user_id, "OUT", quantity, product["selling_price"], note
         )
 
     except sqlite3.Error as error:
         raise ValidationError("Database error. Please try again.") from error
     except ValueError as error:
-        raise ValidationError("Could not complete the sale. Check available stock.") from error
+        raise ValidationError(
+            "Could not complete the sale. Check available stock."
+        ) from error
 
     return True
-
 
 
 def add_category_service(name):
@@ -245,7 +216,7 @@ def update_product_service(
     quantity,
     purchase_price,
     selling_price,
-    minimum_quantity=0
+    minimum_quantity=0,
 ):
     name = name.strip()
 
@@ -267,7 +238,7 @@ def update_product_service(
             quantity,
             purchase_price,
             selling_price,
-            minimum_quantity
+            minimum_quantity,
         )
         if not updated:
             raise ValidationError("Product not found.")
@@ -302,7 +273,6 @@ def register_user(username, password, confirm_password):
         if "unique" in message or "username" in message:
             raise ValidationError("This username is already taken.")
         raise ValidationError(str(error))
-
 
 
 def init_db():
@@ -355,7 +325,9 @@ def move_products_and_delete_category(old_category_id, new_category_id=None):
     if new_category_id is not None:
         validate_positive_id(new_category_id, "New category ID")
     try:
-        return database.move_products_and_delete_category(old_category_id, new_category_id)
+        return database.move_products_and_delete_category(
+            old_category_id, new_category_id
+        )
     except Exception as error:
         raise ValidationError(str(error)) from error
 

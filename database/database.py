@@ -119,14 +119,17 @@ def add_user(username, password_hash, role):
 
         cursor = connection.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO users (
                 username,
                 password_hash,
                 role
             )
             VALUES (?, ?, ?)
-        """, (username, password_hash, role))
+        """,
+            (username, password_hash, role),
+        )
 
         connection.commit()
 
@@ -141,6 +144,7 @@ def add_user(username, password_hash, role):
 
         connection.close()
 
+
 def get_user_by_username(username):
 
     connection = get_connection()
@@ -149,17 +153,21 @@ def get_user_by_username(username):
 
         cursor = connection.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT *
             FROM users
             WHERE username = ?
-        """, (username,))
+        """,
+            (username,),
+        )
 
         return cursor.fetchone()
 
     finally:
 
         connection.close()
+
 
 def get_user_by_id(user_id):
 
@@ -169,11 +177,14 @@ def get_user_by_id(user_id):
 
         cursor = connection.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT *
             FROM users
             WHERE id = ?
-        """, (user_id,))
+        """,
+            (user_id,),
+        )
 
         return cursor.fetchone()
 
@@ -190,10 +201,13 @@ def add_category(name):
 
         cursor = connection.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO categories (name)
             VALUES (?)
-        """, (name,))
+        """,
+            (name,),
+        )
 
         connection.commit()
 
@@ -207,6 +221,7 @@ def add_category(name):
     finally:
 
         connection.close()
+
 
 def get_all_categories():
 
@@ -230,12 +245,7 @@ def get_all_categories():
 
 
 def add_product(
-    name,
-    category_id,
-    quantity,
-    purchase_price,
-    selling_price,
-    minimum_quantity=0
+    name, category_id, quantity, purchase_price, selling_price, minimum_quantity=0
 ):
 
     connection = get_connection()
@@ -244,7 +254,8 @@ def add_product(
 
         cursor = connection.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO products (
                 name,
                 category_id,
@@ -254,14 +265,16 @@ def add_product(
                 minimum_quantity
             )
             VALUES (?, ?, ?, ?, ?, ?)
-        """, (
-            name,
-            category_id,
-            quantity,
-            purchase_price,
-            selling_price,
-            minimum_quantity
-        ))
+        """,
+            (
+                name,
+                category_id,
+                quantity,
+                purchase_price,
+                selling_price,
+                minimum_quantity,
+            ),
+        )
 
         connection.commit()
 
@@ -275,6 +288,7 @@ def add_product(
     finally:
 
         connection.close()
+
 
 def get_all_products():
 
@@ -303,13 +317,15 @@ def get_all_products():
 
         connection.close()
 
+
 def get_product_by_id(product_id):
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT
                 products.*,
                 categories.name AS category_name
@@ -317,12 +333,15 @@ def get_product_by_id(product_id):
             LEFT JOIN categories
                 ON products.category_id = categories.id
             WHERE products.id = ?
-        """, (product_id,))
+        """,
+            (product_id,),
+        )
 
         return cursor.fetchone()
 
     finally:
         connection.close()
+
 
 def search_products(keyword):
 
@@ -332,7 +351,8 @@ def search_products(keyword):
 
         cursor = connection.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT
                 products.*,
                 categories.name AS category_name
@@ -345,13 +365,16 @@ def search_products(keyword):
             WHERE products.name LIKE ?
 
             ORDER BY products.name
-        """, (f"%{keyword}%",))
+        """,
+            (f"%{keyword}%",),
+        )
 
         return cursor.fetchall()
 
     finally:
 
         connection.close()
+
 
 def update_product(
     product_id,
@@ -360,7 +383,7 @@ def update_product(
     quantity,
     purchase_price,
     selling_price,
-    minimum_quantity=0
+    minimum_quantity=0,
 ):
 
     connection = get_connection()
@@ -369,7 +392,8 @@ def update_product(
 
         cursor = connection.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             UPDATE products
 
             SET
@@ -381,15 +405,17 @@ def update_product(
                 minimum_quantity = ?
 
             WHERE id = ?
-        """, (
-            name,
-            category_id,
-            quantity,
-            purchase_price,
-            selling_price,
-            minimum_quantity,
-            product_id
-        ))
+        """,
+            (
+                name,
+                category_id,
+                quantity,
+                purchase_price,
+                selling_price,
+                minimum_quantity,
+                product_id,
+            ),
+        )
 
         connection.commit()
 
@@ -404,6 +430,7 @@ def update_product(
 
         connection.close()
 
+
 def delete_product(product_id):
 
     connection = get_connection()
@@ -412,10 +439,13 @@ def delete_product(product_id):
 
         cursor = connection.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             DELETE FROM products
             WHERE id = ?
-        """, (product_id,))
+        """,
+            (product_id,),
+        )
 
         connection.commit()
 
@@ -452,6 +482,7 @@ def get_categories_with_product_counts():
     finally:
         connection.close()
 
+
 def get_low_stock_products():
     connection = get_connection()
 
@@ -475,12 +506,7 @@ def get_low_stock_products():
 
 
 def update_stock_and_record_transaction(
-    product_id,
-    user_id,
-    transaction_type,
-    quantity,
-    unit_price,
-    note
+    product_id, user_id, transaction_type, quantity, unit_price, note
 ):
 
     if transaction_type not in ("IN", "OUT"):
@@ -506,26 +532,24 @@ def update_stock_and_record_transaction(
         else:
             stock_change = -quantity
 
-        cursor.execute("""
+        cursor.execute(
+            """
             UPDATE products
 
             SET quantity = quantity + ?
 
             WHERE id = ?
                 AND quantity + ? >= 0
-        """, (
-            stock_change,
-            product_id,
-            stock_change
-        ))
+        """,
+            (stock_change, product_id, stock_change),
+        )
 
         if cursor.rowcount == 0:
 
-            raise ValueError(
-                "Product not found or insufficient stock"
-            )
+            raise ValueError("Product not found or insufficient stock")
 
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO stock_transactions (
                 product_id,
                 user_id,
@@ -536,14 +560,9 @@ def update_stock_and_record_transaction(
             )
 
             VALUES (?, ?, ?, ?, ?, ?)
-        """, (
-            product_id,
-            user_id,
-            transaction_type,
-            quantity,
-            unit_price,
-            note
-        ))
+        """,
+            (product_id, user_id, transaction_type, quantity, unit_price, note),
+        )
 
         connection.commit()
 
@@ -635,12 +654,7 @@ def export_transactions_csv(file_path):
 
     try:
 
-        with open(
-            file_path,
-            "w",
-            newline="",
-            encoding="utf-8-sig"
-        ) as file:
+        with open(file_path, "w", newline="", encoding="utf-8-sig") as file:
 
             fieldnames = [
                 "id",
@@ -653,13 +667,10 @@ def export_transactions_csv(file_path):
                 "unit_price",
                 "total_price",
                 "transaction_date",
-                "note"
+                "note",
             ]
 
-            writer = csv.DictWriter(
-                file,
-                fieldnames=fieldnames
-            )
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
 
             writer.writeheader()
 
@@ -682,17 +693,13 @@ def move_products_and_delete_category(old_category_id, new_category_id=None):
     try:
         cursor = connection.cursor()
 
-        cursor.execute(
-            "SELECT id FROM categories WHERE id = ?",
-            (old_category_id,)
-        )
+        cursor.execute("SELECT id FROM categories WHERE id = ?", (old_category_id,))
 
         if cursor.fetchone() is None:
             raise ValueError("Category not found.")
 
         cursor.execute(
-            "SELECT COUNT(*) FROM products WHERE category_id = ?",
-            (old_category_id,)
+            "SELECT COUNT(*) FROM products WHERE category_id = ?", (old_category_id,)
         )
 
         products_count = cursor.fetchone()[0]
@@ -704,24 +711,21 @@ def move_products_and_delete_category(old_category_id, new_category_id=None):
             if old_category_id == new_category_id:
                 raise ValueError("Choose a different category.")
 
-            cursor.execute(
-                "SELECT id FROM categories WHERE id = ?",
-                (new_category_id,)
-            )
+            cursor.execute("SELECT id FROM categories WHERE id = ?", (new_category_id,))
 
             if cursor.fetchone() is None:
                 raise ValueError("The new category does not exist.")
 
-            cursor.execute("""
+            cursor.execute(
+                """
                 UPDATE products
                 SET category_id = ?
                 WHERE category_id = ?
-            """, (new_category_id, old_category_id))
+            """,
+                (new_category_id, old_category_id),
+            )
 
-        cursor.execute(
-            "DELETE FROM categories WHERE id = ?",
-            (old_category_id,)
-        )
+        cursor.execute("DELETE FROM categories WHERE id = ?", (old_category_id,))
 
         connection.commit()
 
@@ -733,4 +737,3 @@ def move_products_and_delete_category(old_category_id, new_category_id=None):
 
     finally:
         connection.close()
-
